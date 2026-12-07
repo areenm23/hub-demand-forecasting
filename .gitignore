@@ -1,0 +1,12 @@
+# competition data is not redistributed
+data/
+*.csv
+*.zip
+
+# pipeline outputs
+work/
+work_quick/
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

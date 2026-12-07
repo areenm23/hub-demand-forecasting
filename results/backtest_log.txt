@@ -1,0 +1,220 @@
+# Backtest log (LightGBM A/B folds 0-2: work/run.log; everything else: work/run_all.log)
+regions: {0: 286, 1: 180, 2: 115, 3: 112, 4: 92, 5: 75, 6: 73, 7: 56, 8: 40, 9: 36, 10: 28, 11: 22}
+=== fold 0: valid 2015-05-09 .. 2015-06-19
+  model B: 28 origins, 964,101 rows
+  A @3000: RMSLE/excl/RMSPE 0.09726 0.08589 0.09599
+  B @3000: RMSLE/excl/RMSPE 0.10241 0.09228 0.10402
+=== fold 1: valid 2015-03-28 .. 2015-05-08
+  model B: 25 origins, 852,969 rows
+  A @3000: RMSLE/excl/RMSPE 0.08863 0.08863 0.09664
+  B @3000: RMSLE/excl/RMSPE 0.10348 0.10348 0.11171
+=== fold 2: valid 2015-02-14 .. 2015-03-27
+  model B: 22 origins, 732,444 rows
+  A @3000: RMSLE/excl/RMSPE 0.10907 0.09924 0.13811
+  B @3000: RMSLE/excl/RMSPE 0.11495 0.10646 0.15686
+A mean excl-RMSLE by rounds: 500:0.09333 750:0.09263 1000:0.09222 1250:0.09199 1500:0.09182 1750:0.09169 2000:0.09154 2250:0.09150 2500:0.09141 2750:0.09131 3000:0.09125
+B mean excl-RMSLE by rounds: 500:0.10063 750:0.10087 1000:0.10063 1250:0.10065 1500:0.10065 1750:0.10065 2000:0.10067 2250:0.10068 2500:0.10070 2750:0.10071 3000:0.10074
+best rounds {'A': 3000, 'B': 500}
+=== final A seed 0 rounds 3150
+=== final A seed 1 rounds 3150
+=== final B seed 0 rounds 525
+  model B: 31 origins, 1,076,517 rows
+=== final B seed 1 rounds 525
+  model B: 31 origins, 1,076,517 rows
+model-only (scale 1):
+ wA  scale    mean      f0      f1      f2
+0.0    1.0 0.10063 0.09313 0.10316 0.10559
+0.1    1.0 0.09840 0.09117 0.10019 0.10383
+0.2    1.0 0.09642 0.08947 0.09751 0.10229
+0.3    1.0 0.09471 0.08802 0.09512 0.10099
+0.4    1.0 0.09328 0.08684 0.09307 0.09994
+0.5    1.0 0.09215 0.08594 0.09136 0.09916
+0.6    1.0 0.09133 0.08533 0.09003 0.09863
+0.7    1.0 0.09083 0.08502 0.08908 0.09838
+0.8    1.0 0.09064 0.08501 0.08852 0.09840
+0.9    1.0 0.09079 0.08530 0.08837 0.09868
+1.0    1.0 0.09125 0.08589 0.08863 0.09924
+best: {'wA': 0.9, 'scale': 1.03, 'mean': 0.08643, 'f0': 0.08176, 'f1': 0.08259, 'f2': 0.09495}
+fold 0: A (0.097256095047853, 0.08588805234920825, 0.09598776418104898), B (0.10305874029404656, 0.09312530431209076, 0.1053044451843467), blend (0.09362282518141296, 0.0817575763612704, 0.09575652726337232)
+fold 1: A (0.08863389932584222, 0.08863389932584222, 0.09664024551092594), B (0.10315598487066956, 0.10315598487066956, 0.1126560171316447), blend (0.0825941407776093, 0.0825941407776093, 0.09392204877676652)
+fold 2: A (0.10907383782852331, 0.09923952900346883, 0.13811164282057253), B (0.11401503981156152, 0.10559438341579122, 0.15490240220186813), blend (0.10514670144009756, 0.09494874329367822, 0.14080335168016572)
+wrote submission.csv (46830, 2) {'count': 46830.0, 'mean': 6137.6, 'std': 3698.5, 'min': 0.0, '25%': 4286.4, '50%': 6088.1, '75%': 8154.8, 'max': 30467.9}
+######## 20:54:12 A_lgb,B_lgb summer fold
+regions: {0: 286, 1: 180, 2: 115, 3: 112, 4: 92, 5: 75, 6: 73, 7: 56, 8: 40, 9: 36, 10: 28, 11: 22}
+=== fold 3: valid 2014-06-21 .. 2014-08-01
+  --- 20:54:38 A_lgb seed 0 rounds 3000
+  data B: 5 origins, 148,197 rows
+  --- 20:57:09 B_lgb seed 0 rounds 3000
+  A_lgb @3000: RMSLE/excl/RMSPE 0.16701 0.09843 0.11018
+  B_lgb @3000: RMSLE/excl/RMSPE 0.18833 0.13456 0.15171
+A_lgb mean excl-RMSLE by rounds: 500:0.09459 750:0.09405 1000:0.09376 1250:0.09357 1500:0.09344 1750:0.09333 2000:0.09322 2250:0.09320 2500:0.09313 2750:0.09307 3000:0.09305
+B_lgb mean excl-RMSLE by rounds: 500:0.10869 750:0.10917 1000:0.10903 1250:0.10915 1500:0.10914 1750:0.10922 2000:0.10921 2250:0.10919 2500:0.10917 2750:0.10920 3000:0.10919
+best rounds {'A_lgb': 3000, 'B_lgb': 500}
+model      fold0   mean (RMSLE excl. open-zero rows)
+A_lgb      0.08589  0.08589
+B_lgb      0.09313  0.09313
+A_xgb      0.08508  0.08508
+B_xgb      0.09034  0.09034
+weights: {'A_lgb': 0.362, 'B_lgb': 0.0, 'A_xgb': 0.431, 'B_xgb': 0.21} offset -0.0030 (x0.9970)  sum w 1.003
+blend fold 0: RMSLE 0.09239  excl 0.08076  RMSPE 0.09478
+blend mean excl 0.08076 over folds [np.int64(0)]
+missing test preds for ['A_xgb', 'B_xgb'] - not writing submission
+######## 20:58:45 C_lgb 4 folds
+regions: {0: 286, 1: 180, 2: 115, 3: 112, 4: 92, 5: 75, 6: 73, 7: 56, 8: 40, 9: 36, 10: 28, 11: 22}
+=== fold 0: valid 2015-05-09 .. 2015-06-19
+  data C: 637,857 rows (dropped 128,727 with <100 days of history)
+  --- 20:59:15 C_lgb seed 0 rounds 3000
+  C_lgb @3000: RMSLE/excl/RMSPE 0.09602 0.08495 0.09614
+=== fold 1: valid 2015-03-28 .. 2015-05-08
+  data C: 600,890 rows (dropped 128,650 with <100 days of history)
+  --- 21:03:55 C_lgb seed 0 rounds 3000
+  C_lgb @3000: RMSLE/excl/RMSPE 0.08686 0.08686 0.09790
+=== fold 2: valid 2015-02-14 .. 2015-03-27
+  data C: 560,709 rows (dropped 128,656 with <100 days of history)
+  --- 21:10:23 C_lgb seed 0 rounds 3000
+  C_lgb @3000: RMSLE/excl/RMSPE 0.11263 0.10308 0.14981
+=== fold 3: valid 2014-06-21 .. 2014-08-01
+  data C: 366,144 rows (dropped 128,472 with <100 days of history)
+  --- 21:25:39 C_lgb seed 0 rounds 3000
+  C_lgb @3000: RMSLE/excl/RMSPE 0.16740 0.09871 0.11167
+C_lgb mean excl-RMSLE by rounds: 250:0.09436 500:0.09369 750:0.09351 1000:0.09344 1250:0.09342 1500:0.09344 1750:0.09337 2000:0.09338 2250:0.09341 2500:0.09339 2750:0.09341 3000:0.09340
+best rounds {'A_lgb': 3000, 'B_lgb': 500, 'C_lgb': 1750}
+model      fold0   mean (RMSLE excl. open-zero rows)
+A_lgb      0.08589  0.08589
+B_lgb      0.09313  0.09313
+C_lgb      0.08498  0.08498
+A_xgb      0.08508  0.08508
+B_xgb      0.09034  0.09034
+weights: {'A_lgb': 0.32, 'B_lgb': 0.003, 'C_lgb': 0.244, 'A_xgb': 0.341, 'B_xgb': 0.096} offset -0.0088 (x0.9913)  sum w 1.004
+blend fold 0: RMSLE 0.09232  excl 0.08065  RMSPE 0.09451
+blend mean excl 0.08065 over folds [np.int64(0)]
+missing test preds for ['A_xgb', 'B_xgb', 'C_lgb'] - not writing submission
+######## 21:28:11 C_lgb final
+regions: {0: 286, 1: 180, 2: 115, 3: 112, 4: 92, 5: 75, 6: 73, 7: 56, 8: 40, 9: 36, 10: 28, 11: 22}
+=== final C_lgb
+  data C: 675,220 rows (dropped 128,836 with <100 days of history)
+  --- 21:28:49 C_lgb seed 0 rounds 1837
+model      fold0    fold1    fold2    fold3   mean (RMSLE excl. open-zero rows)
+A_lgb      0.08589 0.08863 0.09924 0.09843  0.09305
+B_lgb      0.09313 0.10316 0.10559 0.13290  0.10869
+C_lgb      0.08498 0.08696 0.10275 0.09881  0.09337
+weights: {'A_lgb': 0.641, 'B_lgb': 0.007, 'C_lgb': 0.353} offset +0.0018 (x1.0018)  sum w 1.002
+blend fold 0: RMSLE 0.09335  excl 0.08155  RMSPE 0.09413
+blend fold 1: RMSLE 0.08255  excl 0.08255  RMSPE 0.09331
+blend fold 2: RMSLE 0.10622  excl 0.09605  RMSPE 0.14106
+blend fold 3: RMSLE 0.16845  excl 0.10039  RMSPE 0.11525
+blend mean excl 0.09013 over folds [np.int64(0), np.int64(1), np.int64(2), np.int64(3)]
+  fold 0 ALL rows: RMSLE 0.09335 -> 0.08859 with reopening-zero shrink (3 rows shrunk, 1 open-zero rows)
+  fold 1 ALL rows: RMSLE 0.08255 -> 0.08250 with reopening-zero shrink (2 rows shrunk, 0 open-zero rows)
+  fold 2 ALL rows: RMSLE 0.10622 -> 0.09830 with reopening-zero shrink (6 rows shrunk, 1 open-zero rows)
+  fold 3 ALL rows: RMSLE 0.16845 -> 0.13408 with reopening-zero shrink (30 rows shrunk, 9 open-zero rows)
+test rows shrunk for reopening zeros: 6 q: [0.271, 0.164, 0.038, 0.038, 0.038, 0.438]
+wrote submission.csv (46830, 2) {'count': 46830.0, 'mean': 6091.2, 'std': 3681.7, 'min': 0.0, '25%': 4233.6, '50%': 6036.6, '75%': 8094.6, 'max': 29908.4}
+######## 21:31:06 C_xgb 4 folds
+regions: {0: 286, 1: 180, 2: 115, 3: 112, 4: 92, 5: 75, 6: 73, 7: 56, 8: 40, 9: 36, 10: 28, 11: 22}
+=== fold 0: valid 2015-05-09 .. 2015-06-19
+  data C: 637,857 rows (dropped 128,727 with <100 days of history)
+  --- 21:31:44 C_xgb seed 0 rounds 3000
+  C_xgb @3000: RMSLE/excl/RMSPE 0.09700 0.08632 0.09801
+=== fold 1: valid 2015-03-28 .. 2015-05-08
+  data C: 600,890 rows (dropped 128,650 with <100 days of history)
+  --- 21:39:48 C_xgb seed 0 rounds 3000
+  C_xgb @3000: RMSLE/excl/RMSPE 0.09095 0.09095 0.10256
+=== fold 2: valid 2015-02-14 .. 2015-03-27
+  data C: 560,709 rows (dropped 128,656 with <100 days of history)
+  --- 21:47:10 C_xgb seed 0 rounds 3000
+  C_xgb @3000: RMSLE/excl/RMSPE 0.11312 0.10451 0.15176
+=== fold 3: valid 2014-06-21 .. 2014-08-01
+  data C: 366,144 rows (dropped 128,472 with <100 days of history)
+  --- 21:54:10 C_xgb seed 0 rounds 3000
+  C_xgb @3000: RMSLE/excl/RMSPE 0.16703 0.10003 0.11261
+C_xgb mean excl-RMSLE by rounds: 250:0.09508 500:0.09462 750:0.09464 1000:0.09471 1250:0.09477 1500:0.09485 1750:0.09493 2000:0.09504 2250:0.09514 2500:0.09526 2750:0.09536 3000:0.09545
+best rounds {'A_lgb': 3000, 'B_lgb': 500, 'C_lgb': 1750, 'C_xgb': 500}
+model      fold0   mean (RMSLE excl. open-zero rows)
+A_lgb      0.08589  0.08589
+B_lgb      0.09313  0.09313
+C_lgb      0.08498  0.08498
+A_xgb      0.08508  0.08508
+B_xgb      0.09034  0.09034
+C_xgb      0.08629  0.08629
+weights: {'A_lgb': 0.28, 'B_lgb': 0.0, 'C_lgb': 0.184, 'A_xgb': 0.295, 'B_xgb': 0.085, 'C_xgb': 0.16} offset -0.0051 (x0.9950)  sum w 1.003
+blend fold 0: RMSLE 0.09235  excl 0.08072  RMSPE 0.09466
+blend mean excl 0.08072 over folds [np.int64(0)]
+  fold 0 ALL rows: RMSLE 0.09235 -> 0.08770 with reopening-zero shrink (3 rows shrunk, 1 open-zero rows)
+missing test preds for ['A_xgb', 'B_xgb', 'C_xgb'] - not writing submission
+######## 21:59:28 A_xgb,B_xgb folds 1-3
+regions: {0: 286, 1: 180, 2: 115, 3: 112, 4: 92, 5: 75, 6: 73, 7: 56, 8: 40, 9: 36, 10: 28, 11: 22}
+=== fold 1: valid 2015-03-28 .. 2015-05-08
+  --- 22:00:03 A_xgb seed 0 rounds 3000
+  data B: 25 origins, 852,969 rows
+  --- 22:07:03 B_xgb seed 0 rounds 3000
+  A_xgb @3000: RMSLE/excl/RMSPE 0.08752 0.08752 0.09608
+  B_xgb @3000: RMSLE/excl/RMSPE 0.10076 0.10076 0.10995
+=== fold 2: valid 2015-02-14 .. 2015-03-27
+  --- 22:12:51 A_xgb seed 0 rounds 3000
+  data B: 22 origins, 732,444 rows
+  --- 22:19:40 B_xgb seed 0 rounds 3000
+  A_xgb @3000: RMSLE/excl/RMSPE 0.10734 0.09823 0.12969
+  B_xgb @3000: RMSLE/excl/RMSPE 0.11549 0.10734 0.15821
+=== fold 3: valid 2014-06-21 .. 2014-08-01
+  --- 22:24:56 A_xgb seed 0 rounds 3000
+  data B: 5 origins, 148,197 rows
+  --- 22:30:19 B_xgb seed 0 rounds 3000
+  A_xgb @3000: RMSLE/excl/RMSPE 0.16647 0.09918 0.11123
+  B_xgb @3000: RMSLE/excl/RMSPE 0.18565 0.13185 0.15032
+A_xgb mean excl-RMSLE by rounds: 250:0.09429 500:0.09291 750:0.09257 1000:0.09235 1250:0.09231 1500:0.09234 1750:0.09234 2000:0.09237 2250:0.09242 2500:0.09248 2750:0.09255 3000:0.09259
+B_xgb mean excl-RMSLE by rounds: 250:0.10768 500:0.10739 750:0.10734 1000:0.10747 1250:0.10748 1500:0.10748 1750:0.10748 2000:0.10748 2250:0.10747 2500:0.10751 2750:0.10754 3000:0.10757
+best rounds {'A_lgb': 3000, 'B_lgb': 500, 'C_lgb': 1750, 'C_xgb': 500, 'A_xgb': 1250, 'B_xgb': 750}
+model      fold0    fold1    fold2    fold3   mean (RMSLE excl. open-zero rows)
+A_lgb      0.08589 0.08863 0.09924 0.09843  0.09305
+B_lgb      0.09313 0.10316 0.10559 0.13290  0.10869
+C_lgb      0.08498 0.08696 0.10275 0.09881  0.09337
+A_xgb      0.08508 0.08732 0.09860 0.09824  0.09231
+B_xgb      0.09074 0.10156 0.10624 0.13083  0.10734
+C_xgb      0.08629 0.09011 0.10221 0.09988  0.09462
+weights: {'A_lgb': 0.276, 'B_lgb': 0.0, 'C_lgb': 0.224, 'A_xgb': 0.293, 'B_xgb': 0.01, 'C_xgb': 0.202} offset -0.0259 (x0.9744)  sum w 1.005
+blend fold 0: RMSLE 0.09275  excl 0.08119  RMSPE 0.09416
+blend fold 1: RMSLE 0.08230  excl 0.08230  RMSPE 0.09330
+blend fold 2: RMSLE 0.10561  excl 0.09586  RMSPE 0.13997
+blend fold 3: RMSLE 0.16766  excl 0.09989  RMSPE 0.11460
+blend mean excl 0.08981 over folds [np.int64(0), np.int64(1), np.int64(2), np.int64(3)]
+  fold 0 ALL rows: RMSLE 0.09275 -> 0.08813 with reopening-zero shrink (3 rows shrunk, 1 open-zero rows)
+  fold 1 ALL rows: RMSLE 0.08230 -> 0.08225 with reopening-zero shrink (2 rows shrunk, 0 open-zero rows)
+  fold 2 ALL rows: RMSLE 0.10561 -> 0.09810 with reopening-zero shrink (6 rows shrunk, 1 open-zero rows)
+  fold 3 ALL rows: RMSLE 0.16766 -> 0.13384 with reopening-zero shrink (30 rows shrunk, 9 open-zero rows)
+missing test preds for ['A_xgb', 'B_xgb', 'C_xgb'] - not writing submission
+######## 22:32:48 finals xgb + refresh lgb
+regions: {0: 286, 1: 180, 2: 115, 3: 112, 4: 92, 5: 75, 6: 73, 7: 56, 8: 40, 9: 36, 10: 28, 11: 22}
+=== final C_xgb
+  data C: 675,220 rows (dropped 128,836 with <100 days of history)
+  --- 22:33:24 C_xgb seed 0 rounds 525
+=== final A_xgb
+  --- 22:34:57 A_xgb seed 0 rounds 1312
+=== final B_xgb
+  data B: 31 origins, 1,076,517 rows
+  --- 22:38:19 B_xgb seed 0 rounds 787
+=== final A_lgb
+  --- 22:40:19 A_lgb seed 0 rounds 3150
+=== final B_lgb
+  data B: 31 origins, 1,076,517 rows
+  --- 22:42:55 B_lgb seed 0 rounds 525
+model      fold0    fold1    fold2    fold3   mean (RMSLE excl. open-zero rows)
+A_lgb      0.08589 0.08863 0.09924 0.09843  0.09305
+B_lgb      0.09313 0.10316 0.10559 0.13290  0.10869
+C_lgb      0.08498 0.08696 0.10275 0.09881  0.09337
+A_xgb      0.08508 0.08732 0.09860 0.09824  0.09231
+B_xgb      0.09074 0.10156 0.10624 0.13083  0.10734
+C_xgb      0.08629 0.09011 0.10221 0.09988  0.09462
+weights: {'A_lgb': 0.276, 'B_lgb': 0.0, 'C_lgb': 0.224, 'A_xgb': 0.293, 'B_xgb': 0.01, 'C_xgb': 0.202} offset -0.0259 (x0.9744)  sum w 1.005
+blend fold 0: RMSLE 0.09275  excl 0.08119  RMSPE 0.09416
+blend fold 1: RMSLE 0.08230  excl 0.08230  RMSPE 0.09330
+blend fold 2: RMSLE 0.10561  excl 0.09586  RMSPE 0.13997
+blend fold 3: RMSLE 0.16766  excl 0.09989  RMSPE 0.11460
+blend mean excl 0.08981 over folds [np.int64(0), np.int64(1), np.int64(2), np.int64(3)]
+  fold 0 ALL rows: RMSLE 0.09275 -> 0.08813 with reopening-zero shrink (3 rows shrunk, 1 open-zero rows)
+  fold 1 ALL rows: RMSLE 0.08230 -> 0.08225 with reopening-zero shrink (2 rows shrunk, 0 open-zero rows)
+  fold 2 ALL rows: RMSLE 0.10561 -> 0.09810 with reopening-zero shrink (6 rows shrunk, 1 open-zero rows)
+  fold 3 ALL rows: RMSLE 0.16766 -> 0.13384 with reopening-zero shrink (30 rows shrunk, 9 open-zero rows)
+test rows shrunk for reopening zeros: 6 q: [0.271, 0.164, 0.038, 0.038, 0.038, 0.438]
+wrote submission.csv (46830, 2) {'count': 46830.0, 'mean': 6084.0, 'std': 3688.4, 'min': 0.0, '25%': 4221.4, '50%': 6026.9, '75%': 8079.0, 'max': 30185.2}
+######## 22:43:56 done

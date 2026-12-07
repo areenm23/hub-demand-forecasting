@@ -41,9 +41,9 @@ from solution import DROP, HORIZON, PARAMS, attach_stats, event_features, load, 
 
 WORK = "work"
 HALFLIFE = 180
-MAX_ROUNDS = {"lgb": 3000, "xgb": 3000, "cat": 3000, "enet": 1, "et": 200, "rf": 200, "hr": 1}
+MAX_ROUNDS = {"lgb": 3000, "xgb": 3000, "cat": 3000, "enet": 1, "et": 200, "rf": 200, "hr": 1, "nn": 16}
 CHECKPOINTS = list(range(250, 3001, 250))
-ALL_MODELS = ["A_lgb", "B_lgb", "C_lgb", "A_xgb", "B_xgb", "C_xgb", "C_et", "C_rf", "C_hr", "A_cat", "B_cat", "C_cat", "B_enet"]
+ALL_MODELS = ["A_lgb", "B_lgb", "C_lgb", "A_xgb", "B_xgb", "C_xgb", "C_et", "C_rf", "C_hr", "C_nn", "A_nn", "S_nn", "A_cat", "B_cat", "C_cat", "B_enet"]
 FINAL_MODELS = ["A_lgb", "B_lgb", "C_lgb", "A_xgb", "B_xgb", "C_xgb"]  # cat/enet added nothing in the blend
 THREADS = os.cpu_count()
 CATS_A = ["HubID", "HubFormat", "AssortmentTier", "LoyaltyProgramInterval", "region"]
@@ -415,7 +415,84 @@ def fit_hr(d, rounds, seed, yv=None):
     return lambda r_: p
 
 
-LEARNERS = {"lgb": fit_lgb, "xgb": fit_xgb, "cat": fit_cat, "enet": fit_enet, "et": fit_et, "rf": fit_rf, "hr": fit_hr}
+NN_EMB = ["Weekday", "month", "day", "weekofyear", "year", "RegionalHoliday"]  # embedded besides d["cats"]
+NN_SEEDS = 3  # a net is much noisier than a GBM; always average a few
+
+
+def _nn_matrices(d):
+    """Integer codes for embedded columns + standardised numerics (with NaN indicators)."""
+    X, Xp = d["X"], d["Xp"]
+    emb = list(d["cats"]) + [c for c in NN_EMB if c in X.columns and c not in d["cats"]]
+    codes_t, codes_p, cards = [], [], []
+    for c in emb:
+        levels = np.sort(pd.concat([X[c], Xp[c]]).dropna().unique())
+        codes_t.append(pd.Categorical(X[c], categories=levels).codes + 1)  # 0 = unseen
+        codes_p.append(pd.Categorical(Xp[c], categories=levels).codes + 1)
+        cards.append(len(levels) + 1)
+    num = [c for c in X.columns if c not in emb]
+    Nt, Np = X[num].astype(np.float32), Xp[num].astype(np.float32)
+    nan_cols = [c for c in num if Nt[c].isna().any() or Np[c].isna().any()]
+    wide = [c for c in num if Nt[c].abs().max() > 100]  # e.g. competitor distance: signed log
+    Nt[wide], Np[wide] = np.sign(Nt[wide]) * np.log1p(Nt[wide].abs()), np.sign(Np[wide]) * np.log1p(Np[wide].abs())
+    mu, sd = Nt.mean(), Nt.std().replace(0, 1)
+    Nt, Np = ((Nt - mu) / sd).clip(-5, 5), ((Np - mu) / sd).clip(-5, 5)
+    Nt = np.hstack([Nt.fillna(0).values, X[nan_cols].isna().values]).astype(np.float32)
+    Np = np.hstack([Np.fillna(0).values, Xp[nan_cols].isna().values]).astype(np.float32)
+    return np.stack(codes_t, 1).astype(np.int64), np.stack(codes_p, 1).astype(np.int64), Nt, Np, cards
+
+
+def fit_nn(d, rounds, seed, yv=None, batch=2048, lr=2e-3):
+    """MLP with entity embeddings (hub, weekday, month, region, ...); `rounds` = epochs.
+    Predictions on Xp are snapshotted after every epoch so the backtest can pick the epoch."""
+    import torch
+    from torch import nn
+    torch.manual_seed(seed)
+    torch.set_num_threads(THREADS)
+    Ct, Cp, Nt, Np, cards = _nn_matrices(d)
+    y_mu = float(np.average(d["y"], weights=d["w"]))
+    yt = torch.tensor(d["y"] - y_mu, dtype=torch.float32)
+    wt = torch.tensor(d["w"] / d["w"].mean(), dtype=torch.float32)
+    Ct, Nt, Cp, Np = torch.tensor(Ct), torch.tensor(Nt), torch.tensor(Cp), torch.tensor(Np)
+
+    class Net(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.embs = nn.ModuleList([nn.Embedding(c, min(24, (c + 1) // 2)) for c in cards])
+            d_in = sum(e.embedding_dim for e in self.embs) + Nt.shape[1]
+            self.mlp = nn.Sequential(nn.Linear(d_in, 512), nn.ReLU(), nn.Dropout(0.1),
+                                     nn.Linear(512, 256), nn.ReLU(), nn.Dropout(0.05),
+                                     nn.Linear(256, 1))
+
+        def forward(self, c, x):
+            return self.mlp(torch.cat([e(c[:, i]) for i, e in enumerate(self.embs)] + [x], 1)).squeeze(1)
+
+    net = Net()
+    opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=1e-5)
+    steps = rounds * ((len(yt) + batch - 1) // batch)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=steps, pct_start=0.15)
+    ok = None if yv is None else np.isfinite(yv)
+    snaps = []
+    for ep in range(rounds):
+        net.train()
+        perm = torch.randperm(len(yt))
+        for i in range(0, len(yt), batch):
+            b = perm[i:i + batch]
+            loss = (wt[b] * (net(Ct[b], Nt[b]) - yt[b]) ** 2).mean()
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+            sched.step()
+        net.eval()
+        with torch.no_grad():
+            p = torch.cat([net(Cp[i:i + 65536], Np[i:i + 65536]) for i in range(0, len(Cp), 65536)]).numpy() + y_mu
+        snaps.append(p)
+        if ok is not None:
+            print(f"    epoch {ep + 1}: valid rmse {np.sqrt(np.mean((p[ok] - yv[ok]) ** 2)):.5f}", flush=True)
+    return lambda r: snaps[min(r, rounds) - 1]
+
+
+LEARNERS = {"lgb": fit_lgb, "xgb": fit_xgb, "cat": fit_cat, "enet": fit_enet, "et": fit_et, "rf": fit_rf, "hr": fit_hr,
+            "nn": fit_nn}
 FIXED_SIZE = {"enet", "et", "rf", "hr"}  # no boosting-round checkpoints
 CAT_LEVELS = {}
 
@@ -444,8 +521,12 @@ def run_models(models, full, lb, rowfeats, cut, pred_mask, rounds_for, seeds, wi
         ks = [r for r in CHECKPOINTS if r <= rounds] or [rounds] if with_y else [rounds]
         if learner in FIXED_SIZE:
             ks = [rounds]
+        n_seeds = 1 if learner in ("enet", "hr") else seeds
+        if learner == "nn":  # rounds are epochs; nets need seed averaging
+            ks = list(range(2, rounds + 1, 2)) if with_y else [rounds]
+            n_seeds = max(seeds, NN_SEEDS)
         preds = {}
-        for s in range(1 if learner in ("enet", "hr") else seeds):
+        for s in range(n_seeds):
             print(f"  --- {time.strftime('%H:%M:%S')} {name} seed {s} rounds {rounds}", flush=True)
             predict = LEARNERS[learner](d, rounds, s, yv)
             for r in ks:
@@ -624,7 +705,7 @@ def main():
     global WORK, CHECKPOINTS
     if a.quick:
         WORK, CHECKPOINTS, a.folds = "work_quick", [50, 100], "0"
-        MAX_ROUNDS.update(lgb=100, xgb=100, cat=100)
+        MAX_ROUNDS.update(lgb=100, xgb=100, cat=100, nn=4)
     os.makedirs(WORK, exist_ok=True)
     models = a.models.split(",")
     if a.stage != "blend":

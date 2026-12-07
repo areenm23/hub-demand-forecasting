@@ -1,0 +1,4 @@
+# only for the deep-learning experiments (src/seqnet.py, src/nf_nhits.py, the "nn" learner)
+-r requirements.txt
+torch==2.10.0
+neuralforecast==3.4.0
